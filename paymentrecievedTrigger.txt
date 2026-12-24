@@ -1,0 +1,41 @@
+{
+  "type": "PaymentReceived",
+  "webhookId": "wh_abc123xyz",
+  "timestamp": "2026-04-20T10:30:00.000Z",
+  "locationId": "loc_xxxxxxxx",
+
+  "contact": {
+    "id": "contact_abc123",
+    "firstName": "Sarah",
+    "lastName": "Johnson",
+    "email": "sarah@example.com",
+    "phone": "+12125551234"
+  },
+
+  "payment": {
+    "id": "txn_abc123",
+    "amount": 299.00,
+    "currency": "USD",
+    "status": "paid",
+    "mode": "live"
+  },
+
+  "source": "invoice",
+  "subSource": null,
+
+  "transactionType": "customer-present",
+
+  "invoice": {
+    "id": "inv_abc123",
+    "invoiceNumber": "INV-001",
+    "title": "Botox Treatment - April"
+  },
+
+  "product": {
+    "id": "prod_abc123",
+    "name": "Botox Treatment",
+    "priceId": "price_abc123"
+  },
+
+  "subscription": null
+}

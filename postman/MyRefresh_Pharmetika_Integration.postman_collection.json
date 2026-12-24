@@ -1,0 +1,802 @@
+{
+	"info": {
+		"_postman_id": "myrefresh-pharmetika-integration",
+		"name": "MyRefresh - Pharmetika Integration",
+		"description": "Complete API collection for MyRefresh with Pharmetika eRx Integration.\n\nIncludes:\n- Patient Profile Management\n- Order Creation with Shipping & Delivery\n- Shipping Methods\n- Pharmetika Admin Sync\n- Payment Processing",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "client_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "order_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "patient_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "location_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "shipping_method_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Patient Profile",
+			"item": [
+				{
+					"name": "Get My Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Get patient profile.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": {\n    \"id\": 1,\n    \"firstname\": \"John\",\n    \"lastname\": \"Doe\",\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"mobile_no\": \"+15551234567\",\n    \"dob\": \"1985-06-15\",\n    \"gender\": \"male\",\n    \"address_line_1\": \"123 Main St\",\n    \"city\": \"Miami\",\n    \"state\": \"FL\",\n    \"postal_code\": \"33101\",\n    \"country\": \"US\",\n    \"height_cm\": 180,\n    \"weight_kg\": 85,\n    \"allergies\": \"Penicillin,Sulfa\",\n    \"api_token\": \"...\"\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile - Complete",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstname\": \"John\",\n    \"lastname\": \"Doe\",\n    \"dob\": \"1985-06-15\",\n    \"gender\": \"male\",\n    \"address_line_1\": \"123 Main Street\",\n    \"city\": \"Miami\",\n    \"state\": \"FL\",\n    \"postal_code\": \"33101\",\n    \"height_cm\": 180,\n    \"weight_kg\": 85,\n    \"allergies\": \"Penicillin, Sulfa\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Update patient profile with all fields required for Pharmetika orders.\n\n**Required for Orders:**\n- firstname, lastname, dob\n- gender (male/female/other)\n- address_line_1, city, state, postal_code\n- height_cm, weight_kg\n- allergies (comma-separated or empty string)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile - Address Only",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"gender\": \"male\",\n    \"address_line_1\": \"123 Main Street\",\n    \"city\": \"Miami\",\n    \"state\": \"FL\",\n    \"postal_code\": \"33101\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Update address fields only."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile - Health Data Only",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"height_cm\": 180,\n    \"weight_kg\": 85\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Update health data only."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile - Allergies",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"allergies\": \"Penicillin, Sulfa\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Update allergies.\n\n**Has allergies:**\n```json\n{ \"allergies\": \"Penicillin, Sulfa\" }\n```\n\n**No allergies:**\n```json\n{ \"allergies\": \"\" }\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Patient profile management.\n\n**Required Fields for Pharmetika:**\n- firstname, lastname, dob, email, mobile_no\n- gender\n- address_line_1, city, state, postal_code\n- height_cm, weight_kg\n- allergies"
+		},
+		{
+			"name": "2. Shipping Methods",
+			"item": [
+				{
+					"name": "Get Shipping Methods",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.length > 0) {",
+									"    pm.collectionVariables.set(\"shipping_method_id\", jsonData.data[0].id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/shipping-methods?location_id={{location_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "shipping-methods"],
+							"query": [
+								{
+									"key": "location_id",
+									"value": "{{location_id}}",
+									"description": "Required"
+								},
+								{
+									"key": "medication_ids",
+									"value": "1,2,3",
+									"description": "Optional - for cold pack filtering",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get available shipping methods for a location.\n\n**Query Parameters:**\n- `location_id` (required)\n- `medication_ids` (optional) - filters for cold pack\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"identifier\": \"USPS_PRIORITY\",\n      \"customer_description\": \"USPS Priority Mail (2-3 days)\",\n      \"allow_cold_pack_items\": true,\n      \"price\": 9.99,\n      \"is_active\": true\n    }\n  ],\n  \"requires_cold_pack\": false\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Get shipping methods for order creation."
+		},
+		{
+			"name": "3. Orders - Admin",
+			"item": [
+				{
+					"name": "Create Order (Patient Delivery)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"order_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patient_id\": 1,\n    \"due_date\": \"2026-05-10\",\n    \"shipping_method_id\": 1,\n    \"delivery_type\": \"patient\",\n    \"items\": [\n        {\n            \"medication_id\": 1,\n            \"quantity\": 30,\n            \"price\": 75.00,\n            \"sig\": \"Inject subcutaneously once weekly\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"]
+						},
+						"description": "Create order with delivery to patient's address.\n\n**Required:**\n- `patient_id`\n- `due_date`\n- `shipping_method_id`\n- `items[]`\n\n**Optional:**\n- `delivery_type`: \"patient\" (default) or \"clinic\"\n- `delivery_location_id`: required if delivery_type = \"clinic\"\n- `total_refills`, `refill_interval`"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order (Clinic Delivery)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"order_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patient_id\": 1,\n    \"due_date\": \"2026-05-10\",\n    \"shipping_method_id\": 1,\n    \"delivery_type\": \"clinic\",\n    \"delivery_location_id\": 2,\n    \"items\": [\n        {\n            \"medication_id\": 1,\n            \"quantity\": 30,\n            \"price\": 75.00,\n            \"sig\": \"Inject subcutaneously once weekly\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"]
+						},
+						"description": "Create order with delivery to a clinic.\n\n**Clinic Delivery:**\n- `delivery_type`: \"clinic\"\n- `delivery_location_id`: clinic location ID"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order with Refills",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"order_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patient_id\": 1,\n    \"due_date\": \"2026-05-10\",\n    \"shipping_method_id\": 1,\n    \"delivery_type\": \"patient\",\n    \"total_refills\": 3,\n    \"refill_interval\": \"4_WEEKS\",\n    \"items\": [\n        {\n            \"medication_id\": 1,\n            \"quantity\": 30,\n            \"price\": 75.00,\n            \"sig\": \"Inject subcutaneously once weekly\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"]
+						},
+						"description": "Create order with auto-refills.\n\n**Refill Options:**\n- `total_refills`: number of refills\n- `refill_interval`: WEEKLY, 2_WEEKS, 4_WEEKS, 6_WEEKS, 8_WEEKS, 10_WEEKS, 12_WEEKS, MONTHLY"
+					},
+					"response": []
+				},
+				{
+					"name": "List Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "patient_id",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "status",
+									"value": "10",
+									"disabled": true
+								},
+								{
+									"key": "pharmetika_workflow_status",
+									"value": "submitted",
+									"disabled": true
+								},
+								{
+									"key": "delivery_type",
+									"value": "patient",
+									"disabled": true
+								}
+							]
+						},
+						"description": "List all orders with filters.\n\n**Filters:**\n- `patient_id`, `provider_id`, `location_id`\n- `status`, `payment_status`\n- `pharmetika_workflow_status`\n- `delivery_type`"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Order Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "{{order_id}}"]
+						},
+						"description": "Get order details.\n\n**Response includes:**\n```json\n{\n  \"id\": 1,\n  \"order_number\": \"ORD-123456\",\n  \"shipping_method_id\": 1,\n  \"delivery_type\": \"patient\",\n  \"delivery_location_id\": null,\n  \"pharmetika_workflow_status\": \"submitted\",\n  \"order_shipping_method\": { ... },\n  \"order_items\": [\n    {\n      \"rx_number\": \"RX-789012\",\n      \"tracking_id\": \"1Z999AA1...\",\n      \"pharmetika_workflow_status\": \"shipped\"\n    }\n  ]\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": 40\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "{{order_id}}"]
+						},
+						"description": "Update order status.\n\n**Status Values:**\n- 10: PAYMENT_PENDING\n- 20: PAID\n- 30: PENDING_APPROVAL\n- 40: APPROVED\n- 50: OVERDUE\n- 60: CANCELLED"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin order management with Pharmetika integration."
+		},
+		{
+			"name": "4. Orders - Patient",
+			"item": [
+				{
+					"name": "List My Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/order?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "order"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						},
+						"description": "Get patient's orders.\n\n**Response includes Pharmetika tracking:**\n- `pharmetika_workflow_status`\n- `order_items[].rx_number`\n- `order_items[].tracking_id`"
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Order Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "order", "{{order_id}}"]
+						},
+						"description": "Get order details for patient."
+					},
+					"response": []
+				}
+			],
+			"description": "Patient order viewing."
+		},
+		{
+			"name": "5. Payment",
+			"item": [
+				{
+					"name": "Process Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order_id\": 1,\n    \"card_number\": \"4111111111111111\",\n    \"card_expiry\": \"1228\",\n    \"card_cvv\": \"123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/payment/process",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "payment", "process"]
+						},
+						"description": "Process payment for order.\n\n**After successful payment:**\n- Order status → PAID\n- Order auto-submitted to Pharmetika\n- Patient receives notification\n\n**Test Cards:**\n- `4111111111111111` - Success\n- `4000000000000002` - Decline"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Payment Status",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/payment/status/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "payment", "status", "{{order_id}}"]
+						},
+						"description": "Get payment status for order."
+					},
+					"response": []
+				},
+				{
+					"name": "Refund Payment (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/payment/refund",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "payment", "refund"]
+						},
+						"description": "Process full refund for order."
+					},
+					"response": []
+				}
+			],
+			"description": "Payment processing.\n\n**Flow:**\n1. Patient pays → Order submitted to Pharmetika\n2. Pharmetika processes order\n3. Webhooks update order status"
+		},
+		{
+			"name": "6. Pharmetika Admin",
+			"item": [
+				{
+					"name": "Sync Formulary",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"location_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/pharmetika/sync-formulary",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "pharmetika", "sync-formulary"]
+						},
+						"description": "Sync medications from Pharmetika.\n\n**Prerequisites:**\n- Location must have `pharmetika_pharmacy_id`\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": {\n    \"total\": 150,\n    \"created\": 50,\n    \"updated\": 100\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Sync Shipping Methods",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"location_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/pharmetika/sync-shipping",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "pharmetika", "sync-shipping"]
+						},
+						"description": "Sync shipping methods from Pharmetika.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": {\n    \"total\": 5,\n    \"created\": 2,\n    \"updated\": 3\n  }\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Pharmetika admin sync operations.\n\n**Setup Steps:**\n1. Configure location with `pharmetika_pharmacy_id`\n2. Sync formulary → populates medications\n3. Sync shipping → populates shipping methods"
+		},
+		{
+			"name": "7. Admin - Patients",
+			"item": [
+				{
+					"name": "List Patients",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/patients?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "patients"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "search",
+									"value": "",
+									"disabled": true
+								},
+								{
+									"key": "provider_id",
+									"value": "1",
+									"disabled": true
+								}
+							]
+						},
+						"description": "List all patients."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Patient Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/patient/{{patient_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "patient", "{{patient_id}}"]
+						},
+						"description": "Get patient details.\n\n**Response:**\n```json\n{\n  \"id\": 1,\n  \"firstname\": \"John\",\n  \"lastname\": \"Doe\",\n  \"email\": \"john@example.com\",\n  \"mobile_no\": \"+15551234567\",\n  \"dob\": \"1985-06-15\",\n  \"gender\": \"male\",\n  \"address_line_1\": \"123 Main St\",\n  \"city\": \"Miami\",\n  \"state\": \"FL\",\n  \"postal_code\": \"33101\",\n  \"country\": \"US\",\n  \"height_cm\": 180,\n  \"weight_kg\": 85,\n  \"allergies\": \"Penicillin,Sulfa\",\n  \"provider\": { ... },\n  \"location\": { ... }\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin patient management."
+		}
+	]
+}

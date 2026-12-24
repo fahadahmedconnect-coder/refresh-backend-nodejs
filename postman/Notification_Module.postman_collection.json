@@ -1,0 +1,953 @@
+{
+	"info": {
+		"_postman_id": "notification-module-collection",
+		"name": "Admin Module",
+		"description": "API collection for Admin Module including Scheduled Notifications, Admin Notifications, and Activity Reports",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "client_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "scheduled_notification_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Admin Notification (Immediate)",
+			"item": [
+				{
+					"name": "Send Immediate - All Users",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Important Announcement\",\n    \"message\": \"This is a notification sent to all users immediately.\",\n    \"image_url\": \"https://example.com/image.jpg\",\n    \"target_type\": \"all\",\n    \"user_type\": [\"USER\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/send-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "send-notification"]
+						},
+						"description": "Send an immediate notification to ALL users of specified type(s).\n\n**Body Parameters:**\n- `title` (required): Notification title (max 100 chars)\n- `message` (required): Notification message (max 300 chars)\n- `image_url` (optional): URL to notification image\n- `target_type`: 'all' (default)\n- `user_type` (optional): Array of user types. Defaults to [\"USER\"]\n\n**Response:**\n```json\n{\n  \"sent\": 25,\n  \"total_users\": 25\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Immediate - Specific Users",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Special Message\",\n    \"message\": \"This notification is only for selected users.\",\n    \"image_url\": \"https://example.com/special.jpg\",\n    \"target_type\": \"users\",\n    \"target_users\": [1, 5, 10, 15]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/send-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "send-notification"]
+						},
+						"description": "Send an immediate notification to SPECIFIC users by ID.\n\n**Body Parameters:**\n- `title` (required): Notification title (max 100 chars)\n- `message` (required): Notification message (max 300 chars)\n- `image_url` (optional): URL to notification image\n- `target_type`: 'users'\n- `target_users` (required): Array of user IDs [1, 5, 10, 15]\n\n**Response:**\n```json\n{\n  \"sent\": 4,\n  \"total_users\": 4\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Send Immediate - Specific Locations",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Local Alert\",\n    \"message\": \"Important update for users in your area.\",\n    \"image_url\": \"https://example.com/local.jpg\",\n    \"target_type\": \"locations\",\n    \"target_locations\": [1, 3, 5],\n    \"user_type\": [\"USER\"]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/send-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "send-notification"]
+						},
+						"description": "Send an immediate notification to users in SPECIFIC locations.\n\n**Body Parameters:**\n- `title` (required): Notification title (max 100 chars)\n- `message` (required): Notification message (max 300 chars)\n- `image_url` (optional): URL to notification image\n- `target_type`: 'locations'\n- `target_locations` (required): Array of location IDs [1, 3, 5]\n- `user_type` (optional): Filter by user type. Defaults to [\"USER\"]\n\n**Response:**\n```json\n{\n  \"sent\": 12,\n  \"total_users\": 12\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for sending IMMEDIATE notifications to users.\n\n**Target Types:**\n- `all` - All users of specified user_type\n- `users` - Specific users by ID\n- `locations` - Users in specific locations\n\nNotifications are sent immediately when the API is called."
+		},
+		{
+			"name": "Scheduled Notifications",
+			"item": [
+				{
+					"name": "List All Scheduled Notifications",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Items per page (default: 10)"
+								},
+								{
+									"key": "search",
+									"value": "",
+									"description": "Search by title or message",
+									"disabled": true
+								},
+								{
+									"key": "orderBy",
+									"value": "id",
+									"description": "Field to order by",
+									"disabled": true
+								},
+								{
+									"key": "order",
+									"value": "DESC",
+									"description": "Order direction: ASC or DESC",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Retrieve a paginated list of all scheduled notifications.\n\n**Query Parameters:**\n- `page`: Page number (default: 1)\n- `limit`: Items per page (default: 10)\n- `search`: Search in title and message\n- `orderBy`: Field to sort by (default: id)\n- `order`: Sort direction ASC or DESC (default: DESC)"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Single Scheduled Notification",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification/{{scheduled_notification_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification", "{{scheduled_notification_id}}"]
+						},
+						"description": "Retrieve details of a single scheduled notification by ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Create - All Users (Recurring)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"scheduled_notification_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Weekly Health Tip\",\n    \"message\": \"Remember to stay hydrated and take your medications on time!\",\n    \"image_url\": \"https://example.com/health-tip.jpg\",\n    \"target_type\": \"all\",\n    \"user_type\": [\"USER\"],\n    \"cron_expression\": \"0 9 * * 1\",\n    \"is_recurring\": true,\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification"]
+						},
+						"description": "Create a recurring notification for ALL users of specified type.\n\n**Target Type: all**\n- Sends to all users matching `user_type`\n\n**Body Parameters:**\n- `title` (required): Notification title (max 100 chars)\n- `message` (required): Notification message (max 300 chars)\n- `target_type`: 'all' (default)\n- `user_type`: Array of user types [\"USER\", \"PROVIDER\", \"STAFF\", \"ADMIN\"]\n- `cron_expression` (required for recurring): Cron expression\n- `is_recurring`: true\n- `is_active`: Enable/disable (default: true)"
+					},
+					"response": []
+				},
+				{
+					"name": "Create - Specific Users (Recurring)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"scheduled_notification_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"VIP Special Offer\",\n    \"message\": \"You've been selected for an exclusive offer!\",\n    \"image_url\": \"https://example.com/vip.jpg\",\n    \"target_type\": \"users\",\n    \"target_users\": [1, 5, 12, 25],\n    \"cron_expression\": \"0 10 * * *\",\n    \"is_recurring\": true,\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification"]
+						},
+						"description": "Create a recurring notification for SPECIFIC users by ID.\n\n**Target Type: users**\n- Sends only to users in `target_users` array\n- `user_type` is ignored when target_type is 'users'\n\n**Body Parameters:**\n- `title` (required): Notification title\n- `message` (required): Notification message\n- `target_type`: 'users'\n- `target_users` (required): Array of user IDs [1, 5, 12, 25]\n- `cron_expression` (required for recurring): Cron expression\n- `is_recurring`: true"
+					},
+					"response": []
+				},
+				{
+					"name": "Create - Location Based (Recurring)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"scheduled_notification_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Local Event Alert\",\n    \"message\": \"There's an event happening in your area this weekend!\",\n    \"image_url\": \"https://example.com/event.jpg\",\n    \"target_type\": \"locations\",\n    \"target_locations\": [1, 3, 5],\n    \"user_type\": [\"USER\"],\n    \"cron_expression\": \"0 9 * * 5\",\n    \"is_recurring\": true,\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification"]
+						},
+						"description": "Create a recurring notification for users in SPECIFIC locations.\n\n**Target Type: locations**\n- Sends to users whose `location_id` is in `target_locations` array\n- Also filters by `user_type`\n\n**Body Parameters:**\n- `title` (required): Notification title\n- `message` (required): Notification message\n- `target_type`: 'locations'\n- `target_locations` (required): Array of location IDs [1, 3, 5]\n- `user_type`: Array of user types to filter by\n- `cron_expression` (required for recurring): Cron expression\n- `is_recurring`: true"
+					},
+					"response": []
+				},
+				{
+					"name": "Create - One-Time (Specific Users)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"scheduled_notification_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Appointment Reminder\",\n    \"message\": \"Your appointment is scheduled for tomorrow at 10 AM.\",\n    \"target_type\": \"users\",\n    \"target_users\": [1, 2, 3],\n    \"scheduled_at\": \"2024-12-25T09:00:00.000Z\",\n    \"is_recurring\": false,\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification"]
+						},
+						"description": "Create a one-time notification for specific users.\n\n**One-Time Notification:**\n- Uses `scheduled_at` instead of `cron_expression`\n- Automatically deactivated after sending\n\n**Body Parameters:**\n- `target_type`: 'users'\n- `target_users`: Array of user IDs\n- `scheduled_at` (required for one-time): ISO 8601 datetime\n- `is_recurring`: false"
+					},
+					"response": []
+				},
+				{
+					"name": "Create - One-Time (Specific Locations)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"scheduled_notification_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Local Store Opening\",\n    \"message\": \"Our new store in your area opens tomorrow at 9 AM!\",\n    \"image_url\": \"https://example.com/store.jpg\",\n    \"target_type\": \"locations\",\n    \"target_locations\": [1, 2],\n    \"user_type\": [\"USER\"],\n    \"scheduled_at\": \"2024-12-25T08:00:00.000Z\",\n    \"is_recurring\": false,\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification"]
+						},
+						"description": "Create a one-time notification for users in specific locations.\n\n**One-Time Location-Based Notification:**\n- Uses `scheduled_at` instead of `cron_expression`\n- Targets users in specified locations\n- Also filters by `user_type`\n- Automatically deactivated after sending\n\n**Body Parameters:**\n- `target_type`: 'locations'\n- `target_locations`: Array of location IDs [1, 2]\n- `user_type`: Array of user types to filter\n- `scheduled_at` (required for one-time): ISO 8601 datetime\n- `is_recurring`: false"
+					},
+					"response": []
+				},
+				{
+					"name": "Create - One-Time (All Users)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"scheduled_notification_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"System Maintenance Notice\",\n    \"message\": \"Scheduled maintenance on Dec 25th from 2-4 AM.\",\n    \"target_type\": \"all\",\n    \"user_type\": [\"USER\", \"PROVIDER\"],\n    \"scheduled_at\": \"2024-12-24T18:00:00.000Z\",\n    \"is_recurring\": false,\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification"]
+						},
+						"description": "Create a one-time notification for all users.\n\n**One-Time All Users Notification:**\n- Uses `scheduled_at` instead of `cron_expression`\n- Targets all users of specified types\n- Automatically deactivated after sending\n\n**Body Parameters:**\n- `target_type`: 'all'\n- `user_type`: Array of user types [\"USER\", \"PROVIDER\"]\n- `scheduled_at` (required for one-time): ISO 8601 datetime\n- `is_recurring`: false"
+					},
+					"response": []
+				},
+				{
+					"name": "Create - Test (Every Minute)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"scheduled_notification_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Test Notification\",\n    \"message\": \"This is a test notification that runs every minute.\",\n    \"target_type\": \"all\",\n    \"user_type\": [\"USER\"],\n    \"cron_expression\": \"* * * * *\",\n    \"is_recurring\": true,\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification"]
+						},
+						"description": "Create a test scheduled notification that triggers every minute.\n\n**WARNING:** This is for testing purposes only. Remember to deactivate or delete this notification after testing to avoid spamming users.\n\n**Cron: * * * * ***\n- Runs every minute"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Scheduled Notification",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Updated Title\",\n    \"message\": \"Updated message content\",\n    \"target_type\": \"locations\",\n    \"target_locations\": [1, 2],\n    \"user_type\": [\"USER\"],\n    \"cron_expression\": \"0 10 * * 1\",\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification/{{scheduled_notification_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification", "{{scheduled_notification_id}}"]
+						},
+						"description": "Update an existing scheduled notification.\n\nAll fields are optional. Only include fields you want to update.\n\n**Note:** If you change `target_type`, make sure to also update the corresponding target field (`target_users` or `target_locations`)."
+					},
+					"response": []
+				},
+				{
+					"name": "Deactivate Scheduled Notification",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"is_active\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification/{{scheduled_notification_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification", "{{scheduled_notification_id}}"]
+						},
+						"description": "Deactivate a scheduled notification without deleting it.\n\nThis is useful for temporarily pausing a recurring notification."
+					},
+					"response": []
+				},
+				{
+					"name": "Activate Scheduled Notification",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification/{{scheduled_notification_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification", "{{scheduled_notification_id}}"]
+						},
+						"description": "Reactivate a previously deactivated scheduled notification."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Scheduled Notification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/scheduled-notification/{{scheduled_notification_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "scheduled-notification", "{{scheduled_notification_id}}"]
+						},
+						"description": "Soft delete a scheduled notification.\n\nThe notification will be marked as deleted but not permanently removed from the database."
+					},
+					"response": []
+				}
+			],
+			"description": "CRUD endpoints for managing scheduled notifications with support for:\n\n**Target Types:**\n- `all` - All users of specified user_type\n- `users` - Specific users by ID\n- `locations` - Users in specific locations\n\n**Scheduling:**\n- Recurring with cron expression\n- One-time with scheduled_at datetime"
+		},
+		{
+			"name": "Activity Reports",
+			"item": [
+				{
+					"name": "Get Activity Summary Report",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/report/activities?start_date=2024-01-01&end_date=2024-12-31",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "report", "activities"],
+							"query": [
+								{
+									"key": "start_date",
+									"value": "2024-01-01",
+									"description": "Start date (YYYY-MM-DD)"
+								},
+								{
+									"key": "end_date",
+									"value": "2024-12-31",
+									"description": "End date (YYYY-MM-DD)"
+								},
+								{
+									"key": "location_id",
+									"value": "[1,2,3]",
+									"description": "Filter by location IDs (array or single)",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get aggregated activity report with summary counts.\n\n**Query Parameters:**\n- `start_date`: Filter from date (YYYY-MM-DD)\n- `end_date`: Filter to date (YYYY-MM-DD)\n- `location_id`: Filter by location(s) - supports `[1,2,3]` or `1`\n\n**Response:**\n```json\n{\n  \"summary\": {\n    \"total_orders\": 150,\n    \"orders_paid\": 100,\n    \"orders_approved\": 80,\n    \"orders_cancelled\": 20,\n    \"med_program_requests\": 50,\n    \"med_program_accepted\": 40,\n    \"med_program_rejected\": 10,\n    \"referrals_submitted\": 80,\n    \"redeem_requests\": 25,\n    \"support_queries\": 15,\n    \"new_users\": 45\n  },\n  \"by_location\": [...],\n  \"by_date\": [...]\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Activities List (Paginated)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/report/activities/list?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "report", "activities", "list"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Items per page (default: 10)"
+								},
+								{
+									"key": "start_date",
+									"value": "2024-01-01",
+									"description": "Start date (YYYY-MM-DD)",
+									"disabled": true
+								},
+								{
+									"key": "end_date",
+									"value": "2024-12-31",
+									"description": "End date (YYYY-MM-DD)",
+									"disabled": true
+								},
+								{
+									"key": "location_id",
+									"value": "[1,2]",
+									"description": "Filter by location IDs",
+									"disabled": true
+								},
+								{
+									"key": "activity_type",
+									"value": "ORDER_PLACED",
+									"description": "Filter by activity type",
+									"disabled": true
+								},
+								{
+									"key": "user_id",
+									"value": "1",
+									"description": "Filter by user ID",
+									"disabled": true
+								},
+								{
+									"key": "search",
+									"value": "",
+									"description": "Search in activity_type, user name, email, location",
+									"disabled": true
+								},
+								{
+									"key": "orderBy",
+									"value": "id",
+									"description": "Field to order by",
+									"disabled": true
+								},
+								{
+									"key": "order",
+									"value": "DESC",
+									"description": "Order direction: ASC or DESC",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get paginated list of all activities with filters.\n\n**Query Parameters:**\n- `page`: Page number (default: 1)\n- `limit`: Items per page (default: 10)\n- `start_date` / `end_date`: Date range filter\n- `location_id`: Filter by location(s)\n- `activity_type`: Filter by specific activity type\n- `user_id`: Filter by user\n- `search`: Search in activity_type, user name, email, location\n- `orderBy` / `order`: Sorting\n\n**Response includes pagination links.**"
+					},
+					"response": []
+				},
+				{
+					"name": "Get User Activities (Paginated)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/report/user-activities/{{user_id}}?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "report", "user-activities", "{{user_id}}"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Items per page (default: 10)"
+								},
+								{
+									"key": "start_date",
+									"value": "2024-01-01",
+									"description": "Start date (YYYY-MM-DD)",
+									"disabled": true
+								},
+								{
+									"key": "end_date",
+									"value": "2024-12-31",
+									"description": "End date (YYYY-MM-DD)",
+									"disabled": true
+								},
+								{
+									"key": "activity_type",
+									"value": "ORDER_PLACED",
+									"description": "Filter by activity type",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get paginated list of activities for a specific user.\n\n**Path Parameters:**\n- `user_id`: The user ID to get activities for\n\n**Query Parameters:**\n- `page`: Page number (default: 1)\n- `limit`: Items per page (default: 10)\n- `start_date` / `end_date`: Date range filter\n- `activity_type`: Filter by specific activity type"
+					},
+					"response": []
+				},
+				{
+					"name": "Export Activities - Summary CSV",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/report/activities/export?export_type=summary&start_date=2024-01-01&end_date=2024-12-31",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "report", "activities", "export"],
+							"query": [
+								{
+									"key": "export_type",
+									"value": "summary",
+									"description": "Export type: summary or details"
+								},
+								{
+									"key": "start_date",
+									"value": "2024-01-01",
+									"description": "Start date (YYYY-MM-DD)"
+								},
+								{
+									"key": "end_date",
+									"value": "2024-12-31",
+									"description": "End date (YYYY-MM-DD)"
+								},
+								{
+									"key": "location_id",
+									"value": "[1,2]",
+									"description": "Filter by location IDs",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Export activity summary report as CSV file.\n\n**Query Parameters:**\n- `export_type`: 'summary' (default) - Aggregated counts\n- `start_date` / `end_date`: Date range filter\n- `location_id`: Filter by location(s)\n\n**Response:** CSV file download with:\n- Summary metrics\n- By Location breakdown\n- By Date breakdown"
+					},
+					"response": []
+				},
+				{
+					"name": "Export Activities - Details CSV",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/report/activities/export?export_type=details&start_date=2024-01-01&end_date=2024-12-31",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "report", "activities", "export"],
+							"query": [
+								{
+									"key": "export_type",
+									"value": "details",
+									"description": "Export type: summary or details"
+								},
+								{
+									"key": "start_date",
+									"value": "2024-01-01",
+									"description": "Start date (YYYY-MM-DD)"
+								},
+								{
+									"key": "end_date",
+									"value": "2024-12-31",
+									"description": "End date (YYYY-MM-DD)"
+								},
+								{
+									"key": "location_id",
+									"value": "[1,2]",
+									"description": "Filter by location IDs",
+									"disabled": true
+								},
+								{
+									"key": "activity_type",
+									"value": "ORDER_PLACED",
+									"description": "Filter by activity type",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Export detailed activities as CSV file.\n\n**Query Parameters:**\n- `export_type`: 'details' - Individual activity records\n- `start_date` / `end_date`: Date range filter\n- `location_id`: Filter by location(s)\n- `activity_type`: Filter by activity type\n\n**Response:** CSV file download with columns:\n- ID, User ID, User Name, User Email\n- Location ID, Location Name\n- Activity Type, Reference Type, Reference ID\n- Created At"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Activity Types",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/report/activity-types",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "report", "activity-types"]
+						},
+						"description": "Get list of all available activity types for filtering.\n\n**Response:**\n```json\n{\n  \"ORDER_PLACED\": \"ORDER_PLACED\",\n  \"ORDER_PAID\": \"ORDER_PAID\",\n  \"ORDER_APPROVED\": \"ORDER_APPROVED\",\n  \"ORDER_CANCELLED\": \"ORDER_CANCELLED\",\n  \"MED_PROGRAM_REQUESTED\": \"MED_PROGRAM_REQUESTED\",\n  \"MED_PROGRAM_ACCEPTED\": \"MED_PROGRAM_ACCEPTED\",\n  \"MED_PROGRAM_REJECTED\": \"MED_PROGRAM_REJECTED\",\n  \"REFERRAL_SUBMITTED\": \"REFERRAL_SUBMITTED\",\n  \"REFERRAL_BOOKING_CONFIRMED\": \"REFERRAL_BOOKING_CONFIRMED\",\n  \"REFERRAL_REWARDS_EARNED\": \"REFERRAL_REWARDS_EARNED\",\n  \"REDEEM_REQUESTED\": \"REDEEM_REQUESTED\",\n  \"REDEEM_COMPLETED\": \"REDEEM_COMPLETED\",\n  \"USER_REGISTERED\": \"USER_REGISTERED\",\n  \"USER_LOGIN\": \"USER_LOGIN\",\n  \"SUPPORT_QUERY_SUBMITTED\": \"SUPPORT_QUERY_SUBMITTED\"\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for Activity Reports and CSV Export.\n\n**Features:**\n- Summary report with aggregated counts\n- Paginated activity list with filters\n- User-specific activity history\n- CSV export (summary or details)\n\n**Filters Supported:**\n- Date range (start_date, end_date)\n- Location (location_id)\n- Activity type (activity_type)\n- User (user_id)\n- Search (activity_type, user name, email, location)"
+		}
+	]
+}

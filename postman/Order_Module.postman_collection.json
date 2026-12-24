@@ -1,0 +1,1046 @@
+{
+	"info": {
+		"_postman_id": "order-module-collection",
+		"name": "Order Module",
+		"description": "API collection for Order Module including Orders with Refill functionality, Payrix Payment Integration, and Pharmetika eRx Integration",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "client_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "order_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "patient_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "transaction_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "location_id",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "shipping_method_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Admin - Orders",
+			"item": [
+				{
+					"name": "Create Order (Patient Delivery)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"order_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patient_id\": 1,\n    \"due_date\": \"2026-05-10\",\n    \"shipping_method_id\": 1,\n    \"delivery_type\": \"patient\",\n    \"items\": [\n        {\n            \"medication_id\": 1,\n            \"quantity\": 30,\n            \"price\": 25.00,\n            \"sig\": \"Take 1 tablet daily\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"]
+						},
+						"description": "Create an order with delivery to patient's address.\n\n**Required Fields:**\n- `patient_id`: Patient user ID\n- `due_date`: Payment due date (YYYY-MM-DD)\n- `shipping_method_id`: Shipping method ID (from shipping_methods table)\n- `items`: Array of order items\n\n**Optional Fields:**\n- `delivery_type`: 'patient' (default) or 'clinic'\n- `delivery_location_id`: Required if delivery_type = 'clinic'\n- `total_refills`: Number of refills\n- `refill_interval`: 'WEEKLY', 'MONTHLY', '2_WEEKS', '4_WEEKS', etc.\n\n**Order Items:**\n- `medication_id` (required): Medication ID\n- `quantity` (required): Quantity\n- `price` (optional): Override medication price\n- `sig` (optional): Dosage instructions"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order (Clinic Delivery)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"order_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patient_id\": 1,\n    \"due_date\": \"2026-05-10\",\n    \"shipping_method_id\": 1,\n    \"delivery_type\": \"clinic\",\n    \"delivery_location_id\": 2,\n    \"items\": [\n        {\n            \"medication_id\": 1,\n            \"quantity\": 30,\n            \"price\": 25.00,\n            \"sig\": \"Take 1 tablet daily\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"]
+						},
+						"description": "Create an order with delivery to a clinic location.\n\n**Clinic Delivery:**\n- `delivery_type`: Must be 'clinic'\n- `delivery_location_id`: The clinic/location ID where the order will be delivered\n\n**Use Case:** Patient wants to pick up medication at a specific clinic location instead of home delivery."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order with Weekly Refills",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"order_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patient_id\": 1,\n    \"due_date\": \"2026-05-10\",\n    \"shipping_method_id\": 1,\n    \"delivery_type\": \"patient\",\n    \"total_refills\": 3,\n    \"refill_interval\": \"WEEKLY\",\n    \"items\": [\n        {\n            \"medication_id\": 1,\n            \"quantity\": 7,\n            \"price\": 25.00,\n            \"sig\": \"Take 1 tablet daily\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"]
+						},
+						"description": "Create an order with WEEKLY auto-refills.\n\n**Refill Parameters:**\n- `total_refills`: Number of refills (e.g., 3 means original + 3 refills = 4 weeks total)\n- `refill_interval`: 'WEEKLY' (7 days) or 'MONTHLY' (30 days)\n\n**Refill Intervals Available:**\n- WEEKLY (7 days)\n- 2_WEEKS (14 days)\n- 4_WEEKS (28 days)\n- 6_WEEKS (42 days)\n- 8_WEEKS (56 days)\n- 10_WEEKS (70 days)\n- 12_WEEKS (84 days)\n- MONTHLY (30 days)\n\n**Response includes:**\n```json\n{\n  \"total_refills\": 3,\n  \"remaining_refills\": 3,\n  \"refill_number\": 0,\n  \"refill_interval\": \"WEEKLY\",\n  \"next_refill_date\": \"2026-05-17\"\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Order with Monthly Refills",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.id) {",
+									"    pm.collectionVariables.set(\"order_id\", jsonData.data.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"patient_id\": 1,\n    \"due_date\": \"2026-05-10\",\n    \"shipping_method_id\": 1,\n    \"delivery_type\": \"patient\",\n    \"total_refills\": 2,\n    \"refill_interval\": \"MONTHLY\",\n    \"items\": [\n        {\n            \"medication_id\": 1,\n            \"quantity\": 30,\n            \"price\": 75.00,\n            \"sig\": \"Take 1 tablet daily\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"]
+						},
+						"description": "Create an order with MONTHLY auto-refills.\n\n**Example: 3 months of medication**\n- Month 1: Original order (ORD-123456)\n- Month 2: Auto-refill (ORD-123456-R1)\n- Month 3: Auto-refill (ORD-123456-R2)\n\n**Refill Interval:**\n- MONTHLY = 30 days between refills"
+					},
+					"response": []
+				},
+				{
+					"name": "List All Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"description": "Page number (default: 1)"
+								},
+								{
+									"key": "limit",
+									"value": "10",
+									"description": "Items per page (default: 10)"
+								},
+								{
+									"key": "patient_id",
+									"value": "1",
+									"description": "Filter by patient ID",
+									"disabled": true
+								},
+								{
+									"key": "provider_id",
+									"value": "1",
+									"description": "Filter by provider ID",
+									"disabled": true
+								},
+								{
+									"key": "location_id",
+									"value": "[1,2]",
+									"description": "Filter by location IDs (JSON array)",
+									"disabled": true
+								},
+								{
+									"key": "status",
+									"value": "10",
+									"description": "Filter by status (10=PAYMENT_PENDING, 20=PAID, 30=PENDING_APPROVAL, 40=APPROVED, 50=OVERDUE, 60=CANCELLED)",
+									"disabled": true
+								},
+								{
+									"key": "payment_status",
+									"value": "10",
+									"description": "Filter by payment status (10=PENDING, 20=PAID, 30=FAILED, 40=REFUNDED)",
+									"disabled": true
+								},
+								{
+									"key": "pharmetika_workflow_status",
+									"value": "submitted",
+									"description": "Filter by Pharmetika status (submitted, filled, shipped, completed, cancelled)",
+									"disabled": true
+								},
+								{
+									"key": "delivery_type",
+									"value": "patient",
+									"description": "Filter by delivery type (patient or clinic)",
+									"disabled": true
+								},
+								{
+									"key": "order_number",
+									"value": "ORD-123456",
+									"description": "Filter by order number",
+									"disabled": true
+								},
+								{
+									"key": "search",
+									"value": "",
+									"description": "Search by order number, patient name, provider name",
+									"disabled": true
+								},
+								{
+									"key": "orderBy",
+									"value": "id",
+									"description": "Sort field",
+									"disabled": true
+								},
+								{
+									"key": "order",
+									"value": "DESC",
+									"description": "Sort direction: ASC or DESC",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get paginated list of all orders.\n\n**Query Parameters:**\n- Standard pagination: `page`, `limit`\n- Filters: `patient_id`, `provider_id`, `location_id`, `status`, `payment_status`, `order_number`\n- Pharmetika filters: `pharmetika_workflow_status`, `delivery_type`\n- Search: `search` (order number, patient name, provider name)\n- Sort: `orderBy`, `order`\n\n**Pharmetika Workflow Statuses:**\n- `submitted` - Order sent to Pharmetika\n- `data_entry_verification` - Being verified\n- `prescription_entered` - Pharmacist assigned rx_number\n- `filled` - Medication compounded\n- `shipped` - In transit\n- `completed` - Delivered\n- `cancelled` - Cancelled\n- `submission_failed` - Failed to submit to Pharmetika"
+					},
+					"response": []
+				},
+				{
+					"name": "List Original Orders Only (No Refills)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order?is_refill=false",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"],
+							"query": [
+								{
+									"key": "is_refill",
+									"value": "false",
+									"description": "false = original orders only, true = refill orders only"
+								}
+							]
+						},
+						"description": "Get only original orders (exclude refill orders).\n\n**Filter:**\n- `is_refill=false`: Only orders with `refill_number = 0`"
+					},
+					"response": []
+				},
+				{
+					"name": "List Refill Orders Only",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order?is_refill=true",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"],
+							"query": [
+								{
+									"key": "is_refill",
+									"value": "true",
+									"description": "true = refill orders only"
+								}
+							]
+						},
+						"description": "Get only refill orders (exclude original orders).\n\n**Filter:**\n- `is_refill=true`: Only orders with `refill_number > 0`"
+					},
+					"response": []
+				},
+				{
+					"name": "List Refills of Specific Order",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order?parent_order_id={{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"],
+							"query": [
+								{
+									"key": "parent_order_id",
+									"value": "{{order_id}}",
+									"description": "Get all refills linked to this order ID"
+								}
+							]
+						},
+						"description": "Get all refill orders for a specific parent order.\n\n**Filter:**\n- `parent_order_id`: The original order ID\n\n**Returns:** All refill orders linked to the specified parent order."
+					},
+					"response": []
+				},
+				{
+					"name": "List Orders with Pending Refills",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order?has_pending_refills=true",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order"],
+							"query": [
+								{
+									"key": "has_pending_refills",
+									"value": "true",
+									"description": "Orders with remaining_refills > 0"
+								}
+							]
+						},
+						"description": "Get orders that still have pending refills to be created.\n\n**Filter:**\n- `has_pending_refills=true`: Orders where `remaining_refills > 0`\n\n**Use Case:** Track which orders will generate future refills."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Single Order",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "{{order_id}}"]
+						},
+						"description": "Get single order with full details including refill and Pharmetika information.\n\n**Response includes:**\n- Order details with refill fields\n- Pharmetika tracking fields (workflow_status, order_identifier, etc.)\n- Shipping method and delivery type\n- `refills`: Array of child refill orders (if original)\n- `parent_order`: Parent order info (if this is a refill)\n- `order_items`: Medications with Pharmetika status\n- `patient` and `provider` info\n- `order_shipping_method`: Selected shipping method\n- `delivery_location`: Clinic location (if delivery_type = clinic)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order Status - Paid",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": 20,\n    \"payment_status\": 20,\n    \"paid_at\": \"2026-05-01T10:00:00.000Z\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "{{order_id}}"]
+						},
+						"description": "Update order status to PAID.\n\n**Note:** When payment is processed via the payment API, the order is automatically submitted to Pharmetika.\n\n**Status Values:**\n- 10: PAYMENT_PENDING\n- 20: PAID\n- 30: PENDING_APPROVAL\n- 40: APPROVED\n- 50: OVERDUE\n- 60: CANCELLED\n\n**Payment Status Values:**\n- 10: PENDING\n- 20: PAID\n- 30: FAILED\n- 40: REFUNDED"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order Status - Approved",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": 40\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "{{order_id}}"]
+						},
+						"description": "Approve an order. Sets `approved_at` automatically."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Order Status - Cancelled",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": 60\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "{{order_id}}"]
+						},
+						"description": "Cancel an order.\n\n**Note:** Cancelling an order with remaining refills will NOT automatically cancel future refills. The cron job checks order status before creating refills.\n\n**Pharmetika Note:** If the order was already submitted to Pharmetika, you should also cancel it in the Pharmetika system."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Remaining Refills",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"remaining_refills\": 0,\n    \"next_refill_date\": null\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "{{order_id}}"]
+						},
+						"description": "Cancel remaining refills for an order.\n\n**Sets:**\n- `remaining_refills`: 0\n- `next_refill_date`: null\n\n**Result:** No more auto-refills will be created for this order."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Order",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "{{order_id}}"]
+						},
+						"description": "Soft delete an order.\n\n**Note:** This is a soft delete (sets deletedAt). Refill orders linked to this order are NOT automatically deleted."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Refill Intervals",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/refill-intervals",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "refill-intervals"]
+						},
+						"description": "Get available refill interval options for dropdown.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": [\n    { \"value\": \"WEEKLY\", \"label\": \"Weekly (7 days)\" },\n    { \"value\": \"2_WEEKS\", \"label\": \"Every 2 weeks\" },\n    { \"value\": \"4_WEEKS\", \"label\": \"Every 4 weeks\" },\n    { \"value\": \"6_WEEKS\", \"label\": \"Every 6 weeks\" },\n    { \"value\": \"8_WEEKS\", \"label\": \"Every 8 weeks\" },\n    { \"value\": \"10_WEEKS\", \"label\": \"Every 10 weeks\" },\n    { \"value\": \"12_WEEKS\", \"label\": \"Every 12 weeks\" },\n    { \"value\": \"MONTHLY\", \"label\": \"Monthly (30 days)\" }\n  ]\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin endpoints for managing orders with refill functionality and Pharmetika integration.\n\n**Order Flow with Pharmetika:**\n1. Admin creates order with `shipping_method_id` and `delivery_type`\n2. Patient pays via payment API\n3. Order automatically submitted to Pharmetika\n4. Pharmetika sends webhooks for status updates\n5. Order items track individual Pharmetika statuses\n\n**Delivery Types:**\n- `patient`: Ship to patient's address\n- `clinic`: Ship to specified clinic (delivery_location_id)\n\n**Refill Flow:**\n1. Admin creates order with `total_refills` and `refill_interval`\n2. System calculates `next_refill_date`\n3. Daily cron job creates refill orders automatically\n4. Each refill is a new order linked via `parent_order_id`"
+		},
+		{
+			"name": "Admin - Pharmetika",
+			"item": [
+				{
+					"name": "Sync Formulary (Medications)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"location_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/pharmetika/sync-formulary",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "pharmetika", "sync-formulary"]
+						},
+						"description": "Sync medications from Pharmetika pharmacy formulary.\n\n**Prerequisites:**\n- Location must have `pharmetika_pharmacy_id` configured\n\n**Body:**\n- `location_id`: Location ID to sync formulary for\n\n**What it does:**\n1. Fetches formulary from Pharmetika API\n2. Creates new medications or updates existing ones\n3. Syncs: name, description, unit_of_measure, requires_cold_pack, etc.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"message\": \"Formulary synced successfully\",\n  \"data\": {\n    \"total\": 150,\n    \"created\": 50,\n    \"updated\": 100\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Sync Shipping Methods",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"location_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/pharmetika/sync-shipping",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "pharmetika", "sync-shipping"]
+						},
+						"description": "Sync shipping methods from Pharmetika pharmacy.\n\n**Prerequisites:**\n- Location must have `pharmetika_pharmacy_id` configured\n\n**Body:**\n- `location_id`: Location ID to sync shipping methods for\n\n**What it does:**\n1. Fetches shipping methods from Pharmetika API\n2. Creates new shipping methods or updates existing ones\n3. Syncs: identifier, customer_description, allow_cold_pack_items, price\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"message\": \"Shipping methods synced successfully\",\n  \"data\": {\n    \"total\": 5,\n    \"created\": 2,\n    \"updated\": 3\n  }\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin endpoints for Pharmetika integration management.\n\n**Setup Steps:**\n1. Configure location with `pharmetika_pharmacy_id`, `ncpdp_id`, `brand_identifier`\n2. Sync formulary to populate medications\n3. Sync shipping methods to get available shipping options\n4. Register webhooks in Pharmetika dashboard\n\n**Environment Variables Required:**\n- `PHARMETIKA_BASE_URL`\n- `PHARMETIKA_CLIENT_ID`\n- `PHARMETIKA_CLIENT_SECRET`"
+		},
+		{
+			"name": "User - Orders",
+			"item": [
+				{
+					"name": "List My Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/order?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "order"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": "10",
+									"description": "Filter by status",
+									"disabled": true
+								},
+								{
+									"key": "is_refill",
+									"value": "false",
+									"description": "Filter original or refill orders",
+									"disabled": true
+								},
+								{
+									"key": "pharmetika_workflow_status",
+									"value": "shipped",
+									"description": "Filter by Pharmetika status",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get paginated list of current user's orders.\n\n**Automatically filtered by:**\n- `patient_id` = logged-in user ID\n\n**Response includes:**\n- Refill information for each order\n- Pharmetika workflow status\n- Shipping method and delivery type"
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Order Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/order/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "order", "{{order_id}}"]
+						},
+						"description": "Get single order details for current user.\n\n**Response includes:**\n- Full order details with refill info\n- Pharmetika tracking (workflow_status, tracking_id)\n- `refills`: Array of refill orders (if original order)\n- `parent_order`: Parent info (if this is a refill)\n- Medications with individual rx_numbers and tracking\n- Shipping method details"
+					},
+					"response": []
+				}
+			],
+			"description": "User-facing endpoints for viewing their own orders."
+		},
+		{
+			"name": "User - Shipping Methods",
+			"item": [
+				{
+					"name": "Get Shipping Methods",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/shipping-methods?location_id={{location_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "shipping-methods"],
+							"query": [
+								{
+									"key": "location_id",
+									"value": "{{location_id}}",
+									"description": "Required - Location ID"
+								},
+								{
+									"key": "medication_ids",
+									"value": "1,2,3",
+									"description": "Optional - Comma-separated medication IDs (for cold pack filtering)",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get available shipping methods for a location.\n\n**Query Parameters:**\n- `location_id` (required): The location ID\n- `medication_ids` (optional): Comma-separated medication IDs\n\n**Cold Pack Filtering:**\nIf any medication requires cold pack shipping, only shipping methods that support cold pack will be returned.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"identifier\": \"USPS_PRIORITY\",\n      \"customer_description\": \"USPS Priority Mail (2-3 days)\",\n      \"allow_cold_pack_items\": true,\n      \"price\": 9.99,\n      \"is_active\": true\n    },\n    {\n      \"id\": 2,\n      \"identifier\": \"FEDEX_OVERNIGHT\",\n      \"customer_description\": \"FedEx Overnight\",\n      \"allow_cold_pack_items\": true,\n      \"price\": 29.99,\n      \"is_active\": true\n    }\n  ],\n  \"requires_cold_pack\": false\n}\n```\n\n**Frontend Usage:**\n1. User selects medications\n2. Frontend calls this API with medication_ids\n3. Display only returned shipping methods\n4. User selects a shipping method\n5. Include `shipping_method_id` when creating order"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for getting shipping method options.\n\n**Cold Pack Logic:**\nSome medications require cold pack shipping (temperature-controlled). When these medications are selected, the API filters to only show shipping methods that support cold pack items."
+		},
+		{
+			"name": "Refill Info",
+			"item": [
+				{
+					"name": "Example Response - Original Order with Pharmetika",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "1"]
+						},
+						"description": "**Example Response for Original Order with Pharmetika Integration:**\n\n```json\n{\n  \"status\": true,\n  \"data\": {\n    \"id\": 1,\n    \"order_number\": \"ORD-123456\",\n    \"patient_id\": 5,\n    \"provider_id\": 2,\n    \"location_id\": 1,\n    \"total_amount\": 125.00,\n    \"payment_status\": 20,\n    \"paid_at\": \"2026-05-02T10:00:00Z\",\n    \"approved_at\": \"2026-05-02T11:00:00Z\",\n    \"due_date\": \"2026-05-05\",\n    \"status\": 40,\n    \n    \"shipping_method_id\": 1,\n    \"delivery_type\": \"patient\",\n    \"delivery_location_id\": null,\n    \n    \"pharmetika_order_identifier\": \"018f1234-5678-7abc-def0-123456789abc\",\n    \"medication_order_group_identifier\": \"018f1234-5678-7abc-def0-123456789abd\",\n    \"external_order_id\": \"PMA-ORD-123456\",\n    \"pharmetika_workflow_status\": \"shipped\",\n    \n    \"parent_order_id\": null,\n    \"total_refills\": 2,\n    \"remaining_refills\": 1,\n    \"refill_number\": 0,\n    \"refill_interval\": \"MONTHLY\",\n    \"next_refill_date\": \"2026-06-02\",\n    \"is_refill\": false,\n    \n    \"patient\": {\n      \"id\": 5,\n      \"name\": \"John Doe\",\n      \"email\": \"john@example.com\",\n      \"phone\": \"+1234567890\"\n    },\n    \"provider\": {\n      \"id\": 2,\n      \"name\": \"Dr. Smith\",\n      \"credential\": \"MD\"\n    },\n    \"order_shipping_method\": {\n      \"id\": 1,\n      \"identifier\": \"USPS_PRIORITY\",\n      \"customer_description\": \"USPS Priority Mail (2-3 days)\",\n      \"price\": 9.99\n    },\n    \"delivery_location\": null,\n    \"order_items\": [\n      {\n        \"id\": 1,\n        \"medication_id\": 1,\n        \"quantity\": 30,\n        \"price\": 75.00,\n        \"sig\": \"Take 1 tablet daily\",\n        \"medication_order_entry_identifier\": \"018f1234-5678-7abc-def0-123456789abe\",\n        \"prescription_entry_identifier\": \"018f1234-5678-7abc-def0-123456789abf\",\n        \"rx_number\": \"RX-789012\",\n        \"tracking_id\": \"1Z999AA10123456784\",\n        \"pharmetika_workflow_status\": \"shipped\",\n        \"medication\": {\n          \"id\": 1,\n          \"name\": \"Semaglutide 0.5mg\",\n          \"pharmacy_product_identifier\": \"SEMA-05\",\n          \"requires_cold_pack\": true\n        }\n      },\n      {\n        \"id\": 2,\n        \"medication_id\": 2,\n        \"quantity\": 30,\n        \"price\": 50.00,\n        \"sig\": \"Take as needed\",\n        \"medication_order_entry_identifier\": \"018f1234-5678-7abc-def0-123456789ac0\",\n        \"prescription_entry_identifier\": \"018f1234-5678-7abc-def0-123456789ac1\",\n        \"rx_number\": \"RX-789013\",\n        \"tracking_id\": \"1Z999AA10123456784\",\n        \"pharmetika_workflow_status\": \"shipped\",\n        \"medication\": {\n          \"id\": 2,\n          \"name\": \"Vitamin B12\",\n          \"pharmacy_product_identifier\": \"VIT-B12\",\n          \"requires_cold_pack\": false\n        }\n      }\n    ],\n    \"refills\": [\n      {\n        \"id\": 2,\n        \"order_number\": \"ORD-123456-R1\",\n        \"refill_number\": 1,\n        \"total_amount\": 125.00,\n        \"payment_status\": 10,\n        \"status\": 10,\n        \"due_date\": \"2026-06-05\",\n        \"pharmetika_workflow_status\": null\n      }\n    ],\n    \"parent_order\": null,\n    \"createdAt\": \"2026-05-01T09:00:00Z\"\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Example Response - Clinic Delivery Order",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/admin/order/3",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "order", "3"]
+						},
+						"description": "**Example Response for Clinic Delivery Order:**\n\n```json\n{\n  \"status\": true,\n  \"data\": {\n    \"id\": 3,\n    \"order_number\": \"ORD-789012\",\n    \"patient_id\": 5,\n    \"provider_id\": 2,\n    \"location_id\": 1,\n    \"total_amount\": 75.00,\n    \"payment_status\": 20,\n    \"status\": 40,\n    \n    \"shipping_method_id\": 2,\n    \"delivery_type\": \"clinic\",\n    \"delivery_location_id\": 2,\n    \n    \"pharmetika_workflow_status\": \"filled\",\n    \n    \"order_shipping_method\": {\n      \"id\": 2,\n      \"identifier\": \"FEDEX_GROUND\",\n      \"customer_description\": \"FedEx Ground (3-5 days)\",\n      \"price\": 7.99\n    },\n    \"delivery_location\": {\n      \"id\": 2,\n      \"name\": \"Downtown Clinic\",\n      \"address\": \"123 Main St\",\n      \"city\": \"New York\",\n      \"state\": \"NY\",\n      \"zip_code\": \"10001\"\n    },\n    \"order_items\": [\n      {\n        \"id\": 5,\n        \"medication_id\": 1,\n        \"quantity\": 30,\n        \"price\": 75.00,\n        \"pharmetika_workflow_status\": \"filled\",\n        \"medication\": {\n          \"name\": \"Semaglutide 0.5mg\"\n        }\n      }\n    ]\n  }\n}\n```\n\n**Key Differences for Clinic Delivery:**\n- `delivery_type`: \"clinic\"\n- `delivery_location_id`: References a clinic location\n- `delivery_location`: Contains clinic address details"
+					},
+					"response": []
+				}
+			],
+			"description": "Example responses showing order structure with Pharmetika integration.\n\n**Pharmetika Fields:**\n- `pharmetika_order_identifier`: UUID from Pharmetika\n- `medication_order_group_identifier`: Group UUID\n- `external_order_id`: Your order reference in Pharmetika\n- `pharmetika_workflow_status`: Current status\n\n**Order Item Pharmetika Fields:**\n- `medication_order_entry_identifier`: UUID for this item\n- `prescription_entry_identifier`: Prescription UUID\n- `rx_number`: Assigned by pharmacist after verification\n- `tracking_id`: Shipping tracking number\n- `pharmetika_workflow_status`: Item-level status"
+		},
+		{
+			"name": "Payment - User",
+			"item": [
+				{
+					"name": "Process Payment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.data && jsonData.data.transaction_id) {",
+									"    pm.collectionVariables.set(\"transaction_id\", jsonData.data.transaction_id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order_id\": 1,\n    \"card_number\": \"4111111111111111\",\n    \"card_expiry\": \"1228\",\n    \"card_cvv\": \"123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user/payment/process",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "payment", "process"]
+						},
+						"description": "Process payment for an order using Payrix.\n\n**Flow:**\n1. Backend gets order details\n2. Gets location's Payrix merchant credentials\n3. Charges card via Payrix\n4. Updates order status to PAID\n5. Creates payment transaction record\n6. **Submits order to Pharmetika (non-blocking)**\n7. Sends notification to user\n\n**Pharmetika Integration:**\nAfter successful payment, the order is automatically submitted to Pharmetika. This happens asynchronously - the payment response is returned immediately regardless of Pharmetika's response.\n\n**Body Parameters:**\n- `order_id` (required): Order ID to pay\n- `card_number` (required): Card number (no spaces)\n- `card_expiry` (required): Expiry as MMYY (e.g., 1228)\n- `card_cvv` (required): 3-4 digit CVV\n\n**Test Card Numbers:**\n- `4111111111111111` - Visa (Success)\n- `5500000000000004` - Mastercard (Success)\n- `4000000000000002` - Decline\n\n**Success Response:**\n```json\n{\n  \"status\": true,\n  \"message\": \"Payment successful\",\n  \"data\": {\n    \"transaction_id\": \"t1_txn_xxx\",\n    \"order_id\": 1,\n    \"order_number\": \"ORD-123456\",\n    \"amount\": \"125.00\",\n    \"card_last_four\": \"1111\",\n    \"card_brand\": \"visa\",\n    \"paid_at\": \"2026-04-27T14:00:00Z\"\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Payment Status",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/payment/status/{{order_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "payment", "status", "{{order_id}}"]
+						},
+						"description": "Get payment status for an order.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": {\n    \"order_id\": 1,\n    \"order_number\": \"ORD-123456\",\n    \"total_amount\": \"125.00\",\n    \"payment_status\": 20,\n    \"paid\": true,\n    \"paid_at\": \"2026-04-27T14:00:00Z\",\n    \"pharmetika_workflow_status\": \"submitted\",\n    \"transactions\": [\n      {\n        \"id\": 1,\n        \"payrix_txn_id\": \"t1_txn_xxx\",\n        \"amount\": \"125.00\",\n        \"status\": \"success\",\n        \"card_last_four\": \"1111\",\n        \"card_brand\": \"visa\",\n        \"created_at\": \"2026-04-27T14:00:00Z\"\n      }\n    ]\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Payment Config",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user/payment/config",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user", "payment", "config"]
+						},
+						"description": "Get payment gateway configuration.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": {\n    \"api_url\": \"https://test-api.payrix.com\",\n    \"environment\": \"test\"\n  }\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "User payment endpoints for processing payments via Payrix.\n\n**Payment Flow with Pharmetika:**\n1. User calls `POST /payment/process` with card details\n2. Backend charges card via Payrix API\n3. Order status updated to PAID\n4. Transaction logged in `payment_transactions` table\n5. **Order submitted to Pharmetika automatically**\n6. User receives push notification\n\n**Note:** Pharmetika submission is non-blocking. Payment succeeds regardless of Pharmetika response."
+		},
+		{
+			"name": "Payment - Admin",
+			"item": [
+				{
+					"name": "Refund Payment (Full)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/payment/refund",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "payment", "refund"]
+						},
+						"description": "Process a full refund for an order.\n\n**Body Parameters:**\n- `order_id` (required): Order ID to refund\n\n**What Happens:**\n1. Finds the successful payment transaction\n2. Calls Payrix API to refund the full amount\n3. Updates order payment_status to REFUNDED (40)\n4. Creates refund transaction record\n5. Sends notification to user\n\n**Pharmetika Note:** If the order was already submitted to Pharmetika, you should also cancel it in the Pharmetika system."
+					},
+					"response": []
+				},
+				{
+					"name": "Refund Payment (Partial)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"order_id\": 1,\n    \"amount\": 10.00\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/admin/payment/refund",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "payment", "refund"]
+						},
+						"description": "Process a partial refund for an order.\n\n**Body Parameters:**\n- `order_id` (required): Order ID to refund\n- `amount` (required for partial): Amount to refund in dollars"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin payment endpoints for refunds."
+		}
+	]
+}

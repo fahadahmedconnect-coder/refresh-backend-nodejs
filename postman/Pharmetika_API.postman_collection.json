@@ -1,0 +1,825 @@
+{
+	"info": {
+		"_postman_id": "pharmetika-api-collection",
+		"name": "Pharmetika API",
+		"description": "Pharmetika Partner API for My Refresh eRx Integration",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Generate UUIDv7 (timestamp-based UUID)",
+					"function generateUUIDv7() {",
+					"    const timestamp = Date.now();",
+					"    const timestampHex = timestamp.toString(16).padStart(12, '0');",
+					"    ",
+					"    // Random bytes",
+					"    const randomBytes = [];",
+					"    for (let i = 0; i < 10; i++) {",
+					"        randomBytes.push(Math.floor(Math.random() * 256));",
+					"    }",
+					"    ",
+					"    // Format: xxxxxxxx-xxxx-7xxx-yxxx-xxxxxxxxxxxx",
+					"    const uuid = [",
+					"        timestampHex.slice(0, 8),",
+					"        timestampHex.slice(8, 12),",
+					"        '7' + randomBytes.slice(0, 2).map(b => b.toString(16).padStart(2, '0')).join('').slice(1),",
+					"        ((randomBytes[2] & 0x3f) | 0x80).toString(16).padStart(2, '0') + randomBytes[3].toString(16).padStart(2, '0'),",
+					"        randomBytes.slice(4).map(b => b.toString(16).padStart(2, '0')).join('')",
+					"    ].join('-');",
+					"    ",
+					"    return uuid;",
+					"}",
+					"",
+					"// Set UUIDv7 variables for this request",
+					"pm.variables.set('uuidv7_1', generateUUIDv7());",
+					"pm.variables.set('uuidv7_2', generateUUIDv7());",
+					"console.log('Generated UUIDv7_1:', pm.variables.get('uuidv7_1'));",
+					"console.log('Generated UUIDv7_2:', pm.variables.get('uuidv7_2'));"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "https://partner-api.pharmetika.com",
+			"type": "string"
+		},
+		{
+			"key": "access_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "client_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "client_secret",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "brand_identifier",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "pharmacy_id",
+			"value": "214",
+			"type": "string"
+		},
+		{
+			"key": "ncpdp_id",
+			"value": "77889900",
+			"type": "string"
+		},
+		{
+			"key": "pharmacy_name",
+			"value": "SandBox1 LLC",
+			"type": "string"
+		},
+		{
+			"key": "product_identifier",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "shipping_method_identifier",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "prescription_entry_identifier",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "webhook_identifier",
+			"value": "",
+			"type": "string",
+			"description": "UUID for status_update webhook registration"
+		},
+		{
+			"key": "webhook_identifier_entry",
+			"value": "",
+			"type": "string",
+			"description": "UUID for prescription_entry.update webhook registration"
+		},
+		{
+			"key": "webhook_identifier_shipment",
+			"value": "",
+			"type": "string",
+			"description": "UUID for shipment.create webhook registration"
+		},
+		{
+			"key": "webhook_identifier_delivered",
+			"value": "",
+			"type": "string",
+			"description": "UUID for shipment.delivered webhook registration"
+		},
+		{
+			"key": "webhook_endpoint",
+			"value": "https://api.refresh-pma.staging.appstackstudios.com/webhook/pharmetika",
+			"type": "string",
+			"description": "Your backend webhook URL"
+		},
+		{
+			"key": "webhook_failure_email",
+			"value": "admin@myrefresh.com",
+			"type": "string",
+			"description": "Email for webhook failure notifications"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Get Access Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.access_token) {",
+									"        pm.collectionVariables.set('access_token', jsonData.access_token);",
+									"        console.log('Token saved!');",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"client_id\": \"{{client_id}}\",\n    \"client_secret\": \"{{client_secret}}\",\n    \"scopes\": []\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/auth/token",
+							"host": ["{{base_url}}"],
+							"path": ["api", "auth", "token"]
+						},
+						"description": "Get access token. Token expires in 1 hour.\n\n**After success:** Token is automatically saved to collection variables."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Brands & Pharmacies",
+			"item": [
+				{
+					"name": "Get Brands",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.brands && jsonData.brands.length > 0) {",
+									"        var brand = jsonData.brands[0];",
+									"        pm.collectionVariables.set('brand_identifier', brand.brand_identifier);",
+									"        console.log('Brand ID saved: ' + brand.brand_identifier);",
+									"        ",
+									"        if (brand.pharmacies && brand.pharmacies.length > 0) {",
+									"            var pharmacy = brand.pharmacies[0];",
+									"            pm.collectionVariables.set('pharmacy_id', pharmacy.pharmetika_pharmacy_id);",
+									"            pm.collectionVariables.set('pharmacy_name', pharmacy.pharmacy_name);",
+									"            if (pharmacy.ncpdp_ids && pharmacy.ncpdp_ids.length > 0) {",
+									"                pm.collectionVariables.set('ncpdp_id', pharmacy.ncpdp_ids[0]);",
+									"            }",
+									"            console.log('Pharmacy ID saved: ' + pharmacy.pharmetika_pharmacy_id);",
+									"        }",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/brands",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "brands"]
+						},
+						"description": "Get all brands and their associated pharmacies.\n\n**Stores:**\n- brand_identifier\n- pharmacy_id\n- pharmacy_name\n- ncpdp_id"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Formulary",
+			"item": [
+				{
+					"name": "Get Pharmacy Formulary",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (Array.isArray(jsonData) && jsonData.length > 0) {",
+									"        pm.collectionVariables.set('product_identifier', jsonData[0].identifier);",
+									"        console.log('First product ID saved: ' + jsonData[0].identifier);",
+									"        console.log('Total items: ' + jsonData.length);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/pharmacy/{{pharmacy_id}}/formulary",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "pharmacy", "{{pharmacy_id}}", "formulary"]
+						},
+						"description": "Get medication formulary for a pharmacy.\n\n**Important:**\n- `pharmacy_product_identifier` is per pharmacy\n- Check `requires_cold_pack_for_shipping` for shipping restrictions\n- Check `require_reason_for_compounding` for GLP1s"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Shipping Methods",
+			"item": [
+				{
+					"name": "Get Shipping Methods",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (Array.isArray(jsonData) && jsonData.length > 0) {",
+									"        pm.collectionVariables.set('shipping_method_identifier', jsonData[0].identifier);",
+									"        console.log('First shipping method saved: ' + jsonData[0].identifier);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/pharmacy/{{pharmacy_id}}/shipping_method",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "pharmacy", "{{pharmacy_id}}", "shipping_method"]
+						},
+						"description": "Get available shipping methods for a pharmacy.\n\n**Important:**\n- If medication `requires_cold_pack_for_shipping: true`, only show methods where `allow_cold_pack_items: true`"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Validate",
+			"item": [
+				{
+					"name": "Validate Demo (No Auth)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"brand_identifier\": \"{{brand_identifier}}\",\n    \"patient\": {\n        \"name\": {\n            \"given\": [\"Test\"],\n            \"family\": \"Patient\"\n        },\n        \"date_of_birth\": \"1990-01-15\",\n        \"gender\": \"male\",\n        \"address\": {\n            \"line_1\": \"123 Test St\",\n            \"city\": \"Miami\",\n            \"state\": \"FL\",\n            \"postal_code\": \"33101\",\n            \"country\": \"US\"\n        },\n        \"contact_information\": {\n            \"email\": \"test@example.com\",\n            \"phone_primary\": \"+15551234567\"\n        },\n        \"identification\": {\n            \"medical_record_id\": \"TEST-001\"\n        }\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/medication_order/validate_demo?patient_status=new",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "medication_order", "validate_demo"],
+							"query": [
+								{
+									"key": "patient_status",
+									"value": "new"
+								}
+							]
+						},
+						"description": "Validate payload structure without authentication.\n\n**Use for:**\n- Testing payload structure\n- Development debugging\n- No auth required"
+					},
+					"response": []
+				},
+				{
+					"name": "Validate Order (With Auth)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"brand_identifier\": \"{{brand_identifier}}\",\n    \"allergies\": {\n        \"no_changes_indicator\": false,\n        \"no_known_allergies_indicator\": true\n    },\n    \"diagnoses\": {\n        \"no_changes_indicator\": false,\n        \"no_known_diagnoses_indicator\": false,\n        \"list\": [\n            {\n                \"SNOMED_CT_code\": \"428007007\",\n                \"description\": \"Obesity\"\n            }\n        ]\n    },\n    \"clinical_observations\": {\n        \"no_changes_indicator\": false,\n        \"list\": [\n            {\n                \"value\": \"180\",\n                \"vital_sign\": \"8302-2\",\n                \"UCUM_version\": \"2.2\",\n                \"LOINC_version\": \"2.81\",\n                \"unit_of_measure\": \"cm\",\n                \"date_observed\": \"2026-08-27\",\n                \"display\": \"Height 180 cm\"\n            },\n            {\n                \"value\": \"85\",\n                \"vital_sign\": \"29463-7\",\n                \"UCUM_version\": \"2.2\",\n                \"LOINC_version\": \"2.81\",\n                \"unit_of_measure\": \"kg\",\n                \"date_observed\": \"2026-08-27\",\n                \"display\": \"Weight 85 kg\"\n            }\n        ]\n    },\n    \"destination_address\": {\n        \"name\": \"John Doe\",\n        \"send_to_primary_address\": true\n    },\n    \"medication_order\": [\n        {\n            \"electronic_prescription_order_number\": \"ORD-001\",\n            \"medication_order_entry_identifier\": \"{{uuidv7_1}}\",\n            \"instructions_for_use\": \"Inject subcutaneously once weekly as directed.\",\n            \"medication\": {\n                \"description\": \"Semaglutide 2.5mg\",\n                \"product_identification\": {\n                    \"pharmacy_product_identifier\": \"{{product_identifier}}\"\n                }\n            },\n            \"prn_indicator\": false,\n            \"quantity\": {\n                \"days_supply\": 30,\n                \"unit_of_measure\": \"mL\",\n                \"value\": 3\n            },\n            \"reason_for_therapy\": {\n                \"context\": \"Weight Management\",\n                \"diagnosis_ICD10_code\": \"E66.9\"\n            },\n            \"fills_authorized\": 1,\n            \"dispense_upon_acceptance\": true,\n            \"refill_automatically_when_due_until_out_of_refills\": false,\n            \"substitution_permitted\": true\n        }\n    ],\n    \"order_details\": {\n        \"date_written\": \"{{$isoTimestamp}}\",\n        \"external_order_id\": \"MY-REFRESH-{{$timestamp}}\",\n        \"medication_order_group_identifier\": \"{{uuidv7_2}}\"\n    },\n    \"patient\": {\n        \"address\": {\n            \"line_1\": \"456 Patient Road\",\n            \"city\": \"Miami\",\n            \"state\": \"FL\",\n            \"postal_code\": \"33101\",\n            \"country\": \"US\"\n        },\n        \"contact_information\": {\n            \"email\": \"patient@example.com\",\n            \"phone_primary\": \"+15559876543\"\n        },\n        \"date_of_birth\": \"1985-06-15\",\n        \"gender\": \"male\",\n        \"name\": {\n            \"family\": \"Doe\",\n            \"given\": [\"John\"]\n        },\n        \"identification\": {\n            \"medical_record_id\": \"PATIENT-001\"\n        }\n    },\n    \"prescriber\": {\n        \"identification\": {\n            \"NPI\": \"1234567893\",\n            \"external_prescriber_id\": \"PROVIDER-001\"\n        },\n        \"credential\": \"MD\",\n        \"name\": {\n            \"family\": \"Provider\",\n            \"given\": [\"Test\"]\n        },\n        \"contact_information\": {\n            \"email\": \"provider@myrefresh.com\",\n            \"phone_primary\": \"+15551234567\"\n        }\n    },\n    \"shipping_method\": {\n        \"identifier\": \"{{shipping_method_identifier}}\"\n    },\n    \"pharmacy\": {\n        \"name\": \"{{pharmacy_name}}\",\n        \"ncpdp_id\": \"{{ncpdp_id}}\",\n        \"pharmetika_pharmacy_id\": {{pharmacy_id}}\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/medication_order/validate",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "medication_order", "validate"]
+						},
+						"description": "Validate order against live staging data.\n\n**Checks:**\n- brand_identifier valid\n- pharmacy_product_identifier exists\n- Unit of measure matches\n- Shipping method supports cold-pack"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. Submit Order",
+			"item": [
+				{
+					"name": "Submit Order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.success && jsonData.data) {",
+									"        if (jsonData.data.medication_order && jsonData.data.medication_order.length > 0) {",
+									"            var entry = jsonData.data.medication_order[0];",
+									"            pm.collectionVariables.set('prescription_entry_identifier', entry.prescription_entry_identifier);",
+									"            console.log('Prescription Entry ID saved: ' + entry.prescription_entry_identifier);",
+									"        }",
+									"        console.log('Patient ID: ' + jsonData.data.patient_id);",
+									"        console.log('Prescriber ID: ' + jsonData.data.prescriber_id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"brand_identifier\": \"{{brand_identifier}}\",\n    \"allergies\": {\n        \"no_changes_indicator\": false,\n        \"no_known_allergies_indicator\": true\n    },\n    \"diagnoses\": {\n        \"no_changes_indicator\": false,\n        \"no_known_diagnoses_indicator\": false,\n        \"list\": [\n            {\n                \"SNOMED_CT_code\": \"428007007\",\n                \"description\": \"Obesity\"\n            }\n        ]\n    },\n    \"clinical_observations\": {\n        \"no_changes_indicator\": false,\n        \"list\": [\n            {\n                \"value\": \"180\",\n                \"vital_sign\": \"8302-2\",\n                \"UCUM_version\": \"2.2\",\n                \"LOINC_version\": \"2.81\",\n                \"unit_of_measure\": \"cm\",\n                \"date_observed\": \"2026-08-27\",\n                \"display\": \"Height 180 cm\"\n            },\n            {\n                \"value\": \"85\",\n                \"vital_sign\": \"29463-7\",\n                \"UCUM_version\": \"2.2\",\n                \"LOINC_version\": \"2.81\",\n                \"unit_of_measure\": \"kg\",\n                \"date_observed\": \"2026-08-27\",\n                \"display\": \"Weight 85 kg\"\n            }\n        ]\n    },\n    \"destination_address\": {\n        \"name\": \"John Doe\",\n        \"send_to_primary_address\": true\n    },\n    \"medication_order\": [\n        {\n            \"electronic_prescription_order_number\": \"ORD-{{$timestamp}}\",\n            \"medication_order_entry_identifier\": \"{{uuidv7_1}}\",\n            \"instructions_for_use\": \"Inject subcutaneously once weekly as directed.\",\n            \"medication\": {\n                \"description\": \"Semaglutide 2.5mg\",\n                \"product_identification\": {\n                    \"pharmacy_product_identifier\": \"{{product_identifier}}\"\n                }\n            },\n            \"prn_indicator\": false,\n            \"quantity\": {\n                \"days_supply\": 30,\n                \"unit_of_measure\": \"mL\",\n                \"value\": 3\n            },\n            \"reason_for_therapy\": {\n                \"context\": \"Weight Management\",\n                \"diagnosis_ICD10_code\": \"E66.9\"\n            },\n            \"fills_authorized\": 1,\n            \"dispense_upon_acceptance\": true,\n            \"refill_automatically_when_due_until_out_of_refills\": false,\n            \"substitution_permitted\": true\n        }\n    ],\n    \"order_details\": {\n        \"date_written\": \"{{$isoTimestamp}}\",\n        \"external_order_id\": \"MY-REFRESH-{{$timestamp}}\",\n        \"medication_order_group_identifier\": \"{{uuidv7_2}}\"\n    },\n    \"patient\": {\n        \"address\": {\n            \"line_1\": \"456 Patient Road\",\n            \"city\": \"Miami\",\n            \"state\": \"FL\",\n            \"postal_code\": \"33101\",\n            \"country\": \"US\"\n        },\n        \"contact_information\": {\n            \"email\": \"patient@example.com\",\n            \"phone_primary\": \"+15559876543\"\n        },\n        \"date_of_birth\": \"1985-06-15\",\n        \"gender\": \"male\",\n        \"name\": {\n            \"family\": \"Doe\",\n            \"given\": [\"John\"]\n        },\n        \"identification\": {\n            \"medical_record_id\": \"PATIENT-001\"\n        }\n    },\n    \"prescriber\": {\n        \"identification\": {\n            \"NPI\": \"1234567893\",\n            \"external_prescriber_id\": \"PROVIDER-001\"\n        },\n        \"credential\": \"MD\",\n        \"name\": {\n            \"family\": \"Provider\",\n            \"given\": [\"Test\"]\n        },\n        \"contact_information\": {\n            \"email\": \"provider@myrefresh.com\",\n            \"phone_primary\": \"+15551234567\"\n        }\n    },\n    \"shipping_method\": {\n        \"identifier\": \"{{shipping_method_identifier}}\"\n    },\n    \"pharmacy\": {\n        \"name\": \"{{pharmacy_name}}\",\n        \"ncpdp_id\": \"{{ncpdp_id}}\",\n        \"pharmetika_pharmacy_id\": {{pharmacy_id}}\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/medication_order/submit",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "medication_order", "submit"]
+						},
+						"description": "Submit order to Pharmetika.\n\n**Response contains:**\n- patient_id, patient_link_id\n- prescriber_id, prescriber_link_id\n- prescription_entry_identifier\n\n**Store these in your database!**"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "7. Cancel Order",
+			"item": [
+				{
+					"name": "Cancel Prescription",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"reason\": \"Patient requested cancellation\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/medication_order/entry/prescription_entry_identifier/{{prescription_entry_identifier}}/cancel/prescription",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "medication_order", "entry", "prescription_entry_identifier", "{{prescription_entry_identifier}}", "cancel", "prescription"]
+						},
+						"description": "Cancel entire prescription.\n\n**Required body:**\n- `reason`: Reason for cancellation (required)"
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Fill",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"reason\": \"Patient requested cancellation of current fill\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/medication_order/entry/prescription_entry_identifier/{{prescription_entry_identifier}}/cancel/fill",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "medication_order", "entry", "prescription_entry_identifier", "{{prescription_entry_identifier}}", "cancel", "fill"]
+						},
+						"description": "Cancel current fill only.\n\n**Required body:**\n- `reason`: Reason for cancellation (required)"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "8. Refill Order",
+			"item": [
+				{
+					"name": "Submit Refill (Existing Patient)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"brand_identifier\": \"{{brand_identifier}}\",\n    \"allergies\": {\n        \"no_changes_indicator\": true\n    },\n    \"diagnoses\": {\n        \"no_changes_indicator\": true\n    },\n    \"clinical_observations\": {\n        \"no_changes_indicator\": true\n    },\n    \"destination_address\": {\n        \"name\": \"John Doe\",\n        \"send_to_primary_address\": true\n    },\n    \"medication_order\": [\n        {\n            \"electronic_prescription_order_number\": \"REFILL-{{$timestamp}}\",\n            \"medication_order_entry_identifier\": \"{{uuidv7_1}}\",\n            \"instructions_for_use\": \"Inject subcutaneously once weekly as directed.\",\n            \"medication\": {\n                \"description\": \"Semaglutide 2.5mg\",\n                \"product_identification\": {\n                    \"pharmacy_product_identifier\": \"{{product_identifier}}\"\n                }\n            },\n            \"prn_indicator\": false,\n            \"quantity\": {\n                \"days_supply\": 30,\n                \"unit_of_measure\": \"mL\",\n                \"value\": 3\n            },\n            \"reason_for_therapy\": {\n                \"context\": \"Weight Management\",\n                \"diagnosis_ICD10_code\": \"E66.9\"\n            },\n            \"fills_authorized\": 1,\n            \"dispense_upon_acceptance\": true,\n            \"refill_automatically_when_due_until_out_of_refills\": false,\n            \"substitution_permitted\": true\n        }\n    ],\n    \"order_details\": {\n        \"date_written\": \"{{$isoTimestamp}}\",\n        \"external_order_id\": \"MY-REFRESH-REFILL-{{$timestamp}}\",\n        \"medication_order_group_identifier\": \"{{uuidv7_2}}\"\n    },\n    \"patient\": {\n        \"address\": {\n            \"line_1\": \"456 Patient Road\",\n            \"city\": \"Miami\",\n            \"state\": \"FL\",\n            \"postal_code\": \"33101\",\n            \"country\": \"US\"\n        },\n        \"contact_information\": {\n            \"email\": \"patient@example.com\",\n            \"phone_primary\": \"+15559876543\"\n        },\n        \"date_of_birth\": \"1985-06-15\",\n        \"gender\": \"male\",\n        \"name\": {\n            \"family\": \"Doe\",\n            \"given\": [\"John\"]\n        },\n        \"identification\": {\n            \"medical_record_id\": \"PATIENT-001\"\n        }\n    },\n    \"prescriber\": {\n        \"identification\": {\n            \"NPI\": \"1234567893\",\n            \"external_prescriber_id\": \"PROVIDER-001\"\n        },\n        \"credential\": \"MD\",\n        \"name\": {\n            \"family\": \"Provider\",\n            \"given\": [\"Test\"]\n        },\n        \"contact_information\": {\n            \"email\": \"provider@myrefresh.com\",\n            \"phone_primary\": \"+15551234567\"\n        }\n    },\n    \"shipping_method\": {\n        \"identifier\": \"{{shipping_method_identifier}}\"\n    },\n    \"pharmacy\": {\n        \"name\": \"{{pharmacy_name}}\",\n        \"ncpdp_id\": \"{{ncpdp_id}}\",\n        \"pharmetika_pharmacy_id\": {{pharmacy_id}}\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/medication_order/submit",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "medication_order", "submit"]
+						},
+						"description": "Submit refill for existing patient.\n\n**Key difference from new order:**\n- `allergies.no_changes_indicator: true`\n- `diagnoses.no_changes_indicator: true`\n- `clinical_observations.no_changes_indicator: true`"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "9. Webhook Registration",
+			"item": [
+				{
+					"name": "Register Webhook",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Auto-generate webhook_identifier if empty",
+									"if (!pm.collectionVariables.get('webhook_identifier') || pm.collectionVariables.get('webhook_identifier') === '') {",
+									"    const uuid = require('uuid');",
+									"    const webhookId = uuid.v4();",
+									"    pm.collectionVariables.set('webhook_identifier', webhookId);",
+									"    console.log('Generated webhook_identifier:', webhookId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"identifier\": \"{{webhook_identifier}}\",\n    \"event\": \"prescription_transaction.workflow.status_update\",\n    \"endpoint\": \"{{webhook_endpoint}}\",\n    \"method\": \"POST\",\n    \"headers\": {},\n    \"registration_status\": 1,\n    \"on_failure_email\": \"{{webhook_failure_email}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/webhook/id/{{webhook_identifier}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "webhook", "id", "{{webhook_identifier}}"]
+						},
+						"description": "Register a webhook to receive order status updates.\n\n**Required:**\n- `identifier`: UUID for this webhook registration\n- `event`: Event type to subscribe to\n- `endpoint`: Your backend URL (e.g., https://your-domain.com/webhook/pharmetika)\n- `method`: HTTP method (POST)\n- `registration_status`: 1 = active, 0 = disabled\n- `on_failure_email`: Email for failure notifications\n\n**Available Events:**\n- prescription_transaction.workflow.status_update\n- prescription_transaction.entered\n- prescription_transaction.filled\n- prescription_transaction.dispensed\n- prescription_transaction.shipped\n- prescription_transaction.completed\n- prescription_transaction.cancelled"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Webhook",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"identifier\": \"{{webhook_identifier}}\",\n    \"event\": \"prescription_transaction.workflow.status_update\",\n    \"endpoint\": \"{{webhook_endpoint}}\",\n    \"method\": \"POST\",\n    \"headers\": {},\n    \"registration_status\": 1,\n    \"on_failure_email\": \"{{webhook_failure_email}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/webhook/id/{{webhook_identifier}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "webhook", "id", "{{webhook_identifier}}"]
+						},
+						"description": "Update an existing webhook registration.\n\n**Use to:**\n- Change endpoint URL\n- Enable/disable (registration_status: 1/0)\n- Update failure notification email"
+					},
+					"response": []
+				},
+				{
+					"name": "Register Webhook (prescription_entry.update)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Auto-generate webhook_identifier_entry if empty",
+									"if (!pm.collectionVariables.get('webhook_identifier_entry') || pm.collectionVariables.get('webhook_identifier_entry') === '') {",
+									"    const uuid = require('uuid');",
+									"    const webhookId = uuid.v4();",
+									"    pm.collectionVariables.set('webhook_identifier_entry', webhookId);",
+									"    console.log('Generated webhook_identifier_entry:', webhookId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"identifier\": \"{{webhook_identifier_entry}}\",\n    \"event\": \"prescription_entry.update\",\n    \"endpoint\": \"{{webhook_endpoint}}\",\n    \"method\": \"POST\",\n    \"headers\": {},\n    \"registration_status\": 1,\n    \"on_failure_email\": \"{{webhook_failure_email}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/webhook/id/{{webhook_identifier_entry}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "webhook", "id", "{{webhook_identifier_entry}}"]
+						},
+						"description": "Register webhook for prescription_entry.update event.\n\n**This fires FIRST after order submission!**\n\nUse a different identifier than the status_update webhook."
+					},
+					"response": []
+				},
+				{
+					"name": "Register Webhook (shipment.create)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Auto-generate webhook_identifier_shipment if empty",
+									"if (!pm.collectionVariables.get('webhook_identifier_shipment') || pm.collectionVariables.get('webhook_identifier_shipment') === '') {",
+									"    const uuid = require('uuid');",
+									"    const webhookId = uuid.v4();",
+									"    pm.collectionVariables.set('webhook_identifier_shipment', webhookId);",
+									"    console.log('Generated webhook_identifier_shipment:', webhookId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"identifier\": \"{{webhook_identifier_shipment}}\",\n    \"event\": \"shipment.create\",\n    \"endpoint\": \"{{webhook_endpoint}}\",\n    \"method\": \"POST\",\n    \"headers\": {},\n    \"registration_status\": 1,\n    \"on_failure_email\": \"{{webhook_failure_email}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/webhook/id/{{webhook_identifier_shipment}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "webhook", "id", "{{webhook_identifier_shipment}}"]
+						},
+						"description": "Register webhook for shipment.create event.\n\n**This fires when shipping label is created!**\n\nProvides tracking_id for the shipment."
+					},
+					"response": []
+				},
+				{
+					"name": "Register Webhook (shipment.delivered)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Auto-generate webhook_identifier_delivered if empty",
+									"if (!pm.collectionVariables.get('webhook_identifier_delivered') || pm.collectionVariables.get('webhook_identifier_delivered') === '') {",
+									"    const uuid = require('uuid');",
+									"    const webhookId = uuid.v4();",
+									"    pm.collectionVariables.set('webhook_identifier_delivered', webhookId);",
+									"    console.log('Generated webhook_identifier_delivered:', webhookId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"identifier\": \"{{webhook_identifier_delivered}}\",\n    \"event\": \"shipment.delivered\",\n    \"endpoint\": \"{{webhook_endpoint}}\",\n    \"method\": \"POST\",\n    \"headers\": {},\n    \"registration_status\": 1,\n    \"on_failure_email\": \"{{webhook_failure_email}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/webhook/id/{{webhook_identifier_delivered}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "webhook", "id", "{{webhook_identifier_delivered}}"]
+						},
+						"description": "Register webhook for shipment.delivered event.\n\n**This fires when package is delivered to patient!**\n\nConfirms order completion."
+					},
+					"response": []
+				},
+				{
+					"name": "Disable Webhook",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"identifier\": \"{{webhook_identifier}}\",\n    \"event\": \"prescription_transaction.workflow.status_update\",\n    \"endpoint\": \"{{webhook_endpoint}}\",\n    \"method\": \"POST\",\n    \"headers\": {},\n    \"registration_status\": 0,\n    \"on_failure_email\": \"{{webhook_failure_email}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v9/partner_platform/webhook/id/{{webhook_identifier}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v9", "partner_platform", "webhook", "id", "{{webhook_identifier}}"]
+						},
+						"description": "Disable a webhook by setting registration_status to 0."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "10. Webhook Reference",
+			"item": [
+				{
+					"name": "Webhook Payload Example",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"_event_hook_identifier\": \"your-webhook-uuid\",\n    \"_event_request_id\": 33973880,\n    \"_event_timestamp\": \"2026-08-27T13:15:11Z\",\n    \"event_data\": {\n        \"brand_identifier\": \"{{brand_identifier}}\",\n        \"drug_description\": \"Bupropion / Metformin Capsule\",\n        \"electronic_prescription_message_id\": \"your-medication_order_entry_identifier\",\n        \"event\": \"prescription_transaction.workflow.status_update\",\n        \"medication_order_status\": {\n            \"description\": \"Shipped\",\n            \"workflow_status\": \"shipped\"\n        },\n        \"patient_id\": 1628468,\n        \"rx_number\": 6112616,\n        \"tracking_id\": \"794644792798\",\n        \"transaction_id\": 648346595\n    }\n}"
+						},
+						"url": {
+							"raw": "https://api.refresh-pma.staging.appstackstudios.com/webhook/pharmetika",
+							"host": ["api.refresh-pma.staging.appstackstudios.com"],
+							"path": ["webhook", "pharmetika"]
+						},
+						"description": "Example webhook payload from Pharmetika.\n\n**Workflow Statuses:**\n- data_entry_queue → Order Received\n- data_entry → Order Processing\n- lab_formulation → Being Compounded\n- compounding_queued → Being Prepared\n- compounding-in-progress → Being Prepared\n- filled → Ready for Shipment\n- shipping → Preparing to Ship\n- shipped → In Transit (tracking_id available)\n- completed → Delivered\n- cancelled → Cancelled\n\n**Store in your database:**\n- rx_number\n- tracking_id\n- workflow_status"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "11. Check API Docs",
+			"item": [
+				{
+					"name": "API Documentation",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://partner-api.pharmetika.com/docs/index.html",
+							"protocol": "https",
+							"host": ["partner-api", "pharmetika", "com"],
+							"path": ["docs", "index.html"]
+						},
+						"description": "Open this URL in browser to see full API documentation.\n\nMay have additional endpoints not in this collection."
+					},
+					"response": []
+				},
+				{
+					"name": "API Playground",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://partner-api.pharmetika.com/submit",
+							"protocol": "https",
+							"host": ["partner-api", "pharmetika", "com"],
+							"path": ["submit"]
+						},
+						"description": "Interactive API playground - open in browser."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

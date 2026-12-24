@@ -1,0 +1,293 @@
+{
+	"info": {
+		"_postman_id": "patient-profile-collection",
+		"name": "Patient Profile",
+		"description": "API collection for Patient Profile management including Pharmetika required fields",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "user_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "client_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "patient_id",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Patient - Profile",
+			"item": [
+				{
+					"name": "Get My Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Get current patient's profile.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": {\n    \"id\": 1,\n    \"firstname\": \"John\",\n    \"lastname\": \"Doe\",\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"mobile_no\": \"+15551234567\",\n    \"dob\": \"1985-06-15\",\n    \"gender\": \"male\",\n    \"address_line_1\": \"123 Main St\",\n    \"city\": \"Miami\",\n    \"state\": \"FL\",\n    \"postal_code\": \"33101\",\n    \"country\": \"US\",\n    \"height_cm\": 180,\n    \"weight_kg\": 85,\n    \"allergies\": \"Penicillin,Sulfa\",\n    \"api_token\": \"...\"\n  }\n}\n```"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile - Basic Info",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstname\": \"John\",\n    \"lastname\": \"Doe\",\n    \"dob\": \"1985-06-15\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Update basic profile information.\n\n**Body:**\n- `firstname`: First name\n- `lastname`: Last name\n- `dob`: Date of birth (YYYY-MM-DD)"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile - Address",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"gender\": \"male\",\n    \"address_line_1\": \"123 Main Street\",\n    \"city\": \"Miami\",\n    \"state\": \"FL\",\n    \"postal_code\": \"33101\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Update address fields. **Required for Pharmetika orders.**\n\n**Body:**\n- `gender`: \"male\", \"female\", or \"other\"\n- `address_line_1`: Street address\n- `city`: City name\n- `state`: 2-letter state code\n- `postal_code`: ZIP code"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile - Health Data",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"height_cm\": 180,\n    \"weight_kg\": 85\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Update health data. **Required for Pharmetika orders.**\n\n**Body:**\n- `height_cm`: Height in centimeters\n- `weight_kg`: Weight in kilograms"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile - Allergies",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"allergies\": \"Penicillin, Sulfa, Aspirin\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Update allergies.\n\n**Body:**\n- `allergies`: Comma-separated string\n\n**Examples:**\n- Has allergies: `\"Penicillin, Sulfa\"`\n- No allergies: `\"\"`"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Profile - Complete",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{user_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"firstname\": \"John\",\n    \"lastname\": \"Doe\",\n    \"dob\": \"1985-06-15\",\n    \"gender\": \"male\",\n    \"address_line_1\": \"123 Main Street\",\n    \"city\": \"Miami\",\n    \"state\": \"FL\",\n    \"postal_code\": \"33101\",\n    \"height_cm\": 180,\n    \"weight_kg\": 85,\n    \"allergies\": \"Penicillin, Sulfa\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/user",
+							"host": ["{{base_url}}"],
+							"path": ["api", "user"]
+						},
+						"description": "Update all profile fields at once.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"message\": \"Record updated successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"firstname\": \"John\",\n    \"lastname\": \"Doe\",\n    \"name\": \"John Doe\",\n    \"email\": \"john@example.com\",\n    \"mobile_no\": \"+15551234567\",\n    \"dob\": \"1985-06-15\",\n    \"gender\": \"male\",\n    \"address_line_1\": \"123 Main Street\",\n    \"city\": \"Miami\",\n    \"state\": \"FL\",\n    \"postal_code\": \"33101\",\n    \"country\": \"US\",\n    \"height_cm\": 180,\n    \"weight_kg\": 85,\n    \"allergies\": \"Penicillin,Sulfa\",\n    \"api_token\": \"...\"\n  }\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Patient profile endpoints.\n\n**Required for Pharmetika Orders:**\n- firstname, lastname, dob, email, mobile_no\n- gender (male/female/other)\n- address_line_1, city, state, postal_code\n- height_cm, weight_kg\n- allergies (comma-separated or empty)"
+		},
+		{
+			"name": "Admin - Patients",
+			"item": [
+				{
+					"name": "List All Patients",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/patients?page=1&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "patients"],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								},
+								{
+									"key": "search",
+									"value": "",
+									"disabled": true
+								},
+								{
+									"key": "provider_id",
+									"value": "1",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Get paginated list of all patients."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Patient Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "client_id",
+								"value": "{{client_id}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/api/admin/patient/{{patient_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["api", "admin", "patient", "{{patient_id}}"]
+						},
+						"description": "Get single patient details.\n\n**Response:**\n```json\n{\n  \"status\": true,\n  \"data\": {\n    \"id\": 1,\n    \"firstname\": \"John\",\n    \"lastname\": \"Doe\",\n    \"email\": \"john@example.com\",\n    \"mobile_no\": \"+15551234567\",\n    \"dob\": \"1985-06-15\",\n    \"gender\": \"male\",\n    \"address_line_1\": \"123 Main St\",\n    \"city\": \"Miami\",\n    \"state\": \"FL\",\n    \"postal_code\": \"33101\",\n    \"country\": \"US\",\n    \"height_cm\": 180,\n    \"weight_kg\": 85,\n    \"allergies\": \"Penicillin,Sulfa\",\n    \"provider\": { ... },\n    \"location\": { ... }\n  }\n}\n```"
+					},
+					"response": []
+				}
+			],
+			"description": "Admin endpoints for viewing patients."
+		}
+	]
+}
